@@ -1,0 +1,141 @@
+name: Testing and distribution
+
+permissions:
+  contents: read
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Check project
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - id: install-uv
+        name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          # Exact uv version. Bump by hand; Dependabot does not track it.
+          version: "0.13.8"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Install Python dependencies
+        run: make install-dev
+
+      - name: Run static checks
+        run: make check
+
+      - name: Prune uv cache
+        run: uv cache prune --ci
+
+  test-python:
+    name: Test Python code
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - id: install-uv
+        name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          # Exact uv version. Bump by hand; Dependabot does not track it.
+          version: "0.13.8"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - id: install-python
+        name: Install Python
+        run: uv python install ${{ matrix.python }}
+
+      - id: install-python-dependencies
+        name: Install Python dependencies
+        run: make install-test UV_PYTHON=${{ matrix.python }}
+
+      - id: tests
+        name: Run tests
+        # Tests marked "live" call archive.is and are left out here. Run them
+        # on demand with the "Live tests" workflow or `make test-live`.
+        run: make test UV_PYTHON=${{ matrix.python }}
+
+      - name: Verify package distribution
+        if: matrix.python == '3.14'
+        run: make package-check
+
+      - name: Prune uv cache
+        run: uv cache prune --ci
+
+  test-build:
+    name: Build Python package
+    runs-on: ubuntu-latest
+    needs: [check, test-python]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          # setuptools_scm reads the version from git tags.
+          fetch-depth: 0
+
+      - id: install-uv
+        name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          # Exact uv version. Bump by hand; Dependabot does not track it.
+          version: "0.13.8"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Install Python dependencies
+        run: make install-dev
+
+      - name: Build release
+        run: make build
+
+      - name: Prune uv cache
+        run: uv cache prune --ci
+
+      - name: Save artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-release-${{ github.run_number }}
+          path: ./dist
+          if-no-files-found: error
+
+  tag-release:
+    name: Tagged PyPI release
+    runs-on: ubuntu-latest
+    needs: [test-build]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags')
+    steps:
+      - name: Fetch artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: test-release-${{ github.run_number }}
+          path: ./dist
+
+      # Still uses the PYPI_API_TOKEN secret. Moving to PyPI trusted
+      # publishing needs a one-time setup on pypi.org by the project owner.
+      - name: Publish release
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          user: __token__
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          verbose: true
