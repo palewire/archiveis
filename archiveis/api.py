@@ -115,13 +115,11 @@ def capture(
     raise Exception("No memento returned by archive.is")
 
 
-@click.command()
+@click.command(help="Archives the provided URL using archive.is.")
 @click.argument("url")
 @click.option("-ua", "--user-agent", help="User-Agent header for the web request")
 def cli(url: str, user_agent: str | None) -> None:
     """Archives the provided URL using archive.is.
-
-    \f
 
     Args:
         url: The URL to capture.
