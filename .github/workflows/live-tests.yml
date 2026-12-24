@@ -1,0 +1,42 @@
+name: Live tests
+
+# Calls archive.is for real. Started by hand from the Actions tab, so a archive.is
+# outage never blocks a pull request.
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live:
+    name: Test against archive.is
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - id: install-uv
+        name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          # Exact uv version. Bump by hand; Dependabot does not track it.
+          version: "0.13.8"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Install Python dependencies
+        run: make install-test UV_PYTHON=3.14
+
+      - name: Run live tests
+        run: make test-live UV_PYTHON=3.14
+
+      - name: Prune uv cache
+        run: uv cache prune --ci

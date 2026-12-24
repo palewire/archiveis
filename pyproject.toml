@@ -1,0 +1,208 @@
+[build-system]
+requires = ["setuptools>=77", "setuptools_scm>=8"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "archiveis"
+dynamic = ["version"]
+requires-python = ">=3.11"
+dependencies = ["requests", "click"]
+authors = [{ name = "Ben Welsh", email = "b@palewi.re" }]
+description = 'A simple Python wrapper for the archive.is capturing service'
+license = "MIT"
+license-files = ["LICENSE"]
+readme = { file = "README.md", content-type = "text/markdown" }
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+
+[project.urls]
+Source = "https://www.github.com/pastpages/archiveis"
+Tracker = "https://www.github.com/pastpages/archiveis/issues"
+
+[project.scripts]
+archiveis = "archiveis.api:cli"
+
+[dependency-groups]
+dev = [
+    "check-manifest",
+    "check-wheel-contents",
+    "deptry",
+    "pre-commit",
+    "ruff",
+    "setuptools-scm",
+    "types-requests",
+    "twine",
+    "ty",
+    "vulture",
+    "zizmor",
+]
+test = [
+    "pytest",
+    "pytest-cov",
+    "pytest-timeout",
+    "pytest-xdist",
+]
+test-extras = [
+    "freezegun",
+    "hypothesis",
+    "pytest-env",
+    "pytest-ordering",
+    "pytest-randomly",
+    "pytest-rerunfailures",
+    "pytest-runner",
+    "pytest-sugar",
+    "pytest-vcr",
+]
+
+[tool.setuptools]
+packages = ["archiveis"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+archiveis = ["py.typed"]
+
+[tool.setuptools_scm]
+version_scheme = "guess-next-dev"
+local_scheme = "no-local-version"
+
+[tool.ruff]
+target-version = "py311"
+# pydoclint (DOC) rules are still in preview, so opt in to them by name only.
+preview = true
+
+[tool.ruff.lint]
+explicit-preview-rules = true
+select = [
+    "E",    # pycodestyle
+    "F",    # pyflakes
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions - comprehension improvements
+    "DTZ",  # flake8-datetimez - timezone-aware datetimes
+    "G",    # flake8-logging-format - logging formatting
+    "LOG",  # flake8-logging - logging best practices
+    "W",    # pycodestyle warnings
+    "I",    # isort - import sorting
+    "UP",   # pyupgrade - modern Python idioms
+    "N",    # pep8-naming - naming conventions
+    "ANN",  # flake8-annotations - type annotations
+    "YTT",  # flake8-2020 - sys.version_info checks
+    "S",    # flake8-bandit - security issues
+    "BLE",  # flake8-blind-except - blind except statements
+    "FA",   # flake8-future-annotations - future annotations
+    "ICN",  # flake8-import-conventions - import conventions
+    "PIE",  # flake8-pie - misc lints
+    "Q",    # flake8-quotes - quote consistency
+    "RSE",  # flake8-raise - raise statement improvements
+    "RET",  # flake8-return - return statement improvements
+    "SLOT", # flake8-slots - __slots__ usage
+    "SIM",  # flake8-simplify - code simplification
+    "TID",  # flake8-tidy-imports - tidy imports
+    "PTH",  # flake8-use-pathlib - pathlib usage
+    "PT",   # flake8-pytest-style - pytest conventions
+    "TC",   # flake8-type-checking - type-only imports
+    "FLY",  # flynt - f-string conversion
+    "PERF", # perflint - performance improvements
+    "RUF",  # ruff-specific rules
+    "D",    # pydocstyle - docstring style
+    "DOC201", # pydoclint - document return values
+    "DOC402", # pydoclint - document yielded values
+    "DOC403", # pydoclint - no Yields section without yield
+    "DOC501", # pydoclint - document raised exceptions
+    "DOC502", # pydoclint - no Raises section for exceptions not raised
+]
+ignore = [
+    "E501",    # Line length
+    "UP046",   # Generic class `Loader` uses `Generic` subclass instead of type parameters
+    "S101",    # Allow assert
+    "SIM103",  # Allow for True/False returns after a test
+    "SIM108",  # Don't force ternary expressions
+    "SIM117",  # Allow for nested with statements
+    "PERF401", # For for appending to a list
+    "RUF001",  # Allow for curly quotes
+    "RUF005",  # Allow for adding lists
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = [
+    "D",       # Docstrings
+    "DOC",     # Docstring sections
+    "ANN",     # Annotations
+    "S105",    # Possible hardcoded password
+    "S108",    # Temp directory
+]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.pytest.ini_options]
+addopts = [
+    "--strict-config",
+    "--doctest-modules",
+    "--strict-markers",
+    "--durations=10",
+    "--durations-min=1.0",
+    "-m",
+    "not live",
+]
+testpaths = ["tests", "scripts"]
+python_files = "test_*.py"
+timeout = 60
+xfail_strict = true
+markers = [
+    "live: calls archive.is for real; skipped by default, run with `make test-live`",
+    "unit: Unit tests",
+    "component: Component tests",
+    "integration: Integration tests",
+    "e2e: End-to-end tests",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning:pandas.*",
+    "ignore::FutureWarning:numpy.*",
+    "ignore::DeprecationWarning:dateutil.*",
+]
+
+[tool.coverage.run]
+source = ["archiveis"]
+branch = true
+relative_files = true
+omit = ["*/__pycache__/*"]
+
+[tool.ty.environment]
+python-version = "3.11"
+
+[tool.ty.src]
+include = ["archiveis"]
+exclude = [
+    "tests/**",
+    "build/**",
+    ".venv/**",
+    ".github/**",
+    ".vscode/**",
+    "**/__pycache__",
+]
+
+[tool.ty.rules]
+invalid-argument-type = "error"
+invalid-explicit-return = "error"
+invalid-typed-dict-key = "error"
+invalid-assignment = "error"
+incompatible-method-override = "error"
+missing-attribute = "error"
+possibly-missing-attribute = "error"
+missing-type-argument = "error"
+no-matching-overload = "error"
+unsound-return = "error"
+possibly-unresolved-reference = "warn"
+unused-ignore-comment = "error"

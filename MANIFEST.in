@@ -1,0 +1,19 @@
+include .codespell-ignore-words.txt
+include .editorconfig
+include .gitattributes
+include .gitignore
+include .pre-commit-config.yaml
+include .python-version
+include AGENTS.md
+include CODE_OF_CONDUCT.md
+include CONTRIBUTING.md
+include LICENSE
+include Makefile
+include README.md
+include SECURITY.md
+include uv.lock
+include zizmor.yml
+recursive-include .devcontainer *
+recursive-include .github *
+recursive-include scripts *.py *.json
+recursive-include tests *.py

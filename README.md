@@ -2,12 +2,10 @@
 
 A simple Python wrapper for the [archive.is](http://archive.is/) capturing service.
 
-![Tests](https://github.com/pastpages/archiveis/workflows/Tests/badge.svg)
-
 ### Installation
 
 ```bash
-pipenv install archiveis
+pip install archiveis
 ```
 
 ### Python Usage
@@ -50,28 +48,22 @@ Options:
 
 ### Contributing
 
-Install dependencies for development.
+Install dependencies for development. You will need [uv](https://docs.astral.sh/uv/).
 
 ```bash
-pipenv install --dev
+make bootstrap
 ```
 
-Run tests.
+Run the checks and tests. See [CONTRIBUTING.md](CONTRIBUTING.md) for more.
 
 ```bash
-make test
-```
-
-Ship new version to PyPI
-
-```bash
-make ship
+make verify
 ```
 
 ### Developing the CLI
 
-The command-line interface is implemented using Click and setuptools. To install it locally for development inside your virtual environment, run the following installation command, as [prescribed by the Click documentation](https://click.palletsprojects.com/en/7.x/setuptools/#setuptools-integration).
+The command-line interface is implemented using Click and setuptools. After `make bootstrap`, run it from the project environment.
 
 ```bash
-pip install --editable .
+uv run archiveis --help
 ```

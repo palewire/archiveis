@@ -1,0 +1,9 @@
+rules:
+  # Keep version-tagged Actions references until the template adopts SHA pinning.
+  unpinned-uses:
+    disable: true
+  # The release still publishes with the PYPI_API_TOKEN secret. Remove this
+  # once the project owner sets up trusted publishing on pypi.org.
+  use-trusted-publishing:
+    ignore:
+      - tests.yml
