@@ -1,5 +1,5 @@
-# Dependabot settings. The standard is documented in AGENTS.md
-# in palewire/python-open-source-template.
+# Dependabot settings. The standard is documented in AGENTS.md of
+# palewire/python-open-source-template (see issue #358).
 
 version: 2
 updates:
